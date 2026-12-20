@@ -9,7 +9,7 @@ Non-root Docker packaging of [**SSHamble**](https://sshamble.com) (`runZeroInc/s
 
 ## Features
 
-- Multi-stage Go 1.26 build into a minimal, digest-pinned `debian:trixie-slim` runtime image.
+- Multi-stage Go 1.27 build into a minimal, digest-pinned `debian:trixie-slim` runtime image.
 - Runs as a dedicated non-root user (`uid 10001`, `sshamble`) with read-only access to the pre-fetched `/badkeys` cache (also compatible with `-u "$(id -u):$(id -g)"` via `/.cache/badkeys`).
 - Includes `badkeys-update` data baked at build time so scans work offline without extra setup.
 
@@ -68,7 +68,7 @@ cosign verify ghcr.io/psaintelligence/sshamble:latest \
 
 | Build `ARG` | Default | Description |
 | --- | --- | --- |
-| `COMMIT_TAG` | `main+ac2db94` | Upstream `runZeroInc/sshamble` ref (`<branch-or-tag>` or `<branch>+<commit>`) |
+| `COMMIT_TAG` | `v0.5.2` | Upstream `runZeroInc/sshamble` ref (`<branch-or-tag>` or `<branch>+<commit>`) |
 | `SOURCE_REPO` | `https://github.com/runZeroInc/sshamble.git` | Upstream Git repository URL |
 | `COMMIT_REF` | `unknown` | OCI `org.opencontainers.image.version` label |
 | `COMMIT_HASH` | `unknown` | OCI `org.opencontainers.image.revision` label |
