@@ -27,13 +27,21 @@ Non-root Docker packaging of [**SSHamble**](https://sshamble.com) (`runZeroInc/s
 docker run --rm -it ghcr.io/psaintelligence/sshamble:latest scan -o - 10.0.0.0/24
 ```
 
-### Extended Wrapper Script (`example/sshamble.sh`)
+### Docker Compose
+
+See [`examples/docker-compose.yml`](examples/docker-compose.yml):
+
+```bash
+docker compose -f examples/docker-compose.yml run --rm sshamble
+```
+
+### Extended Wrapper Script (`examples/sshamble.sh`)
 
 To write scan results and analysis directories directly into your current working directory with your host UID/GID (credit to [`@jcormier`](https://github.com/jcormier)):
 
 ```bash
-./example/sshamble.sh scan -o scan-results.json 10.0.0.0/24
-./example/sshamble.sh analyze -o results-directory scan-results.json
+./examples/sshamble.sh scan -o scan-results.json 10.0.0.0/24
+./examples/sshamble.sh analyze -o results-directory scan-results.json
 ```
 
 ## Configuration

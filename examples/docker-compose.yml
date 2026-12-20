@@ -1,0 +1,10 @@
+services:
+  sshamble:
+    image: ghcr.io/psaintelligence/sshamble:latest  # or psaintelligence/sshamble:latest
+    volumes:
+      - ./output:/output
+    command:
+      - "scan"
+      - "-o"
+      - "/output/results.json"
+      - "10.0.0.0/24"
