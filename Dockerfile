@@ -9,6 +9,9 @@ ARG SOURCE_REPO="https://github.com/runZeroInc/sshamble.git"
 
 WORKDIR /build
 
+ARG TARGETOS
+ARG TARGETARCH
+
 RUN set -eux && \
     SOURCE_COMMIT_ID="${COMMIT_TAG#*+}" && \
     SOURCE_TAG_BRANCH="${COMMIT_TAG%%+*}" && \
@@ -19,7 +22,7 @@ RUN set -eux && \
         git clone --config advice.detachedHead=false --depth 1 --branch "${SOURCE_TAG_BRANCH}" "${SOURCE_REPO}" /build; \
     fi && \
     git log -n 1 && \
-    CGO_ENABLED=0 go build -o /build/sshamble . && \
+    CGO_ENABLED=0 GOOS="${TARGETOS:-linux}" GOARCH="${TARGETARCH:-amd64}" go build -ldflags="-s -w" -o /build/sshamble . && \
     /build/sshamble -h
 
 # https://hub.docker.com/_/debian/tags
@@ -81,5 +84,8 @@ LABEL org.opencontainers.image.title="Docker SSHamble" \
       org.opencontainers.image.version="${COMMIT_REF}" \
       org.opencontainers.image.revision="${COMMIT_HASH}" \
       org.opencontainers.image.created="${BUILD_DATE}"
+
+HEALTHCHECK --interval=60s --timeout=5s --start-period=5s --retries=3 \
+  CMD ["/usr/local/bin/sshamble", "-h"]
 
 ENTRYPOINT ["/usr/local/bin/sshamble"]

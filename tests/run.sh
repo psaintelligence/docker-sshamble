@@ -112,5 +112,19 @@ fi
 link_check="$(docker run --rm --entrypoint sh "${IMAGE}" -c 'test -d /.cache/badkeys && test -d /home/sshamble/.cache/badkeys && echo OK')"
 assert_eq "badkeys cache symlinks are accessible" "${link_check}" "OK"
 
+# 5. Arbitrary non-root UID execution (-u 1000:1000)
+arb_out="$(docker run --rm -u 1000:1000 "${IMAGE}" -h 2>&1)"
+assert_contains "arbitrary UID 1000:1000 runs sshamble -h" "${arb_out,,}" "sshamble"
+arb_cache="$(docker run --rm -u 1000:1000 --entrypoint sh "${IMAGE}" -c 'test -d /.cache/badkeys && echo OK')"
+assert_eq "arbitrary UID 1000:1000 can read /.cache/badkeys" "${arb_cache}" "OK"
+
+# 6. HEALTHCHECK metadata is present
+hc="$(docker inspect --format '{{if .Config.Healthcheck}}{{.Config.Healthcheck.Test}}{{else}}none{{end}}' "${IMAGE}")"
+if [[ "${hc}" != "none" ]]; then
+  pass "HEALTHCHECK is configured"
+else
+  fail "HEALTHCHECK is configured" "expected Healthcheck to be set"
+fi
+
 printf '\nContainer tests: %d passed, %d failed\n' "${PASSED}" "${FAILED}"
 [[ "${FAILED}" -eq 0 ]]

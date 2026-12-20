@@ -4,7 +4,9 @@ set -eu
 
 DOCKER_IMAGE="${DOCKER_IMAGE:-ghcr.io/psaintelligence/sshamble:latest}"
 
-docker pull "${DOCKER_IMAGE}"
+if [ "${AUTO_PULL:-0}" = "1" ] || ! docker image inspect "${DOCKER_IMAGE}" >/dev/null 2>&1; then
+  docker pull "${DOCKER_IMAGE}"
+fi
 
 if [ -t 1 ]; then
   exec docker run --rm -it \
