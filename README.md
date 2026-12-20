@@ -1,43 +1,88 @@
-# SSHamble: Unexpected Exposures in SSH in Docker
+# Docker SSHamble
 
-Dockerization of the awesome [SSHamble](https://SSHamble.com) by [HD Moore](https://github.com/hdm)
+[![Container Build & Publish](https://github.com/psaintelligence/docker-sshamble/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/psaintelligence/docker-sshamble/actions/workflows/docker-publish.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://github.com/psaintelligence/docker-sshamble/blob/main/LICENSE)
 
-Source: https://github.com/runZeroInc/sshamble
+Maintained by **[PSA Intelligence](https://github.com/psaintelligence)**.
 
-## Usage
+Non-root Docker packaging of [**SSHamble**](https://sshamble.com) (`runZeroInc/sshamble`) by [HD Moore](https://github.com/hdm) — a security scanner for unexpected exposures in SSH implementations — with a pre-fetched [badkeys](https://badkeys.info/) cache baked into the image.
 
-```commandline
-docker run --rm -it threatpatrols/sshamble:latest scan -o - 10.0.0.0/24
+## Features
+
+- Multi-stage Go 1.26 build into a minimal, digest-pinned `debian:trixie-slim` runtime image.
+- Runs as a dedicated non-root user (`uid 10001`, `sshamble`) with read-only access to the pre-fetched `/badkeys` cache (also compatible with `-u "$(id -u):$(id -g)"` via `/.cache/badkeys`).
+- Includes `badkeys-update` data baked at build time so scans work offline without extra setup.
+
+## Quick Start
+
+**GitHub Container Registry (Primary):** `ghcr.io/psaintelligence/sshamble:latest`
+**Docker Hub (Secondary Mirror):** `psaintelligence/sshamble:latest`
+
+| Registry | Package Page | Pull Command |
+| --- | --- | --- |
+| **GitHub Container Registry (Primary)** | https://github.com/psaintelligence/docker-sshamble/pkgs/container/sshamble | `docker pull ghcr.io/psaintelligence/sshamble:latest` |
+| **Docker Hub (Secondary)** | https://hub.docker.com/r/psaintelligence/sshamble | `docker pull psaintelligence/sshamble:latest` |
+
+```bash
+docker run --rm -it ghcr.io/psaintelligence/sshamble:latest scan -o - 10.0.0.0/24
 ```
 
-## Extended Usage Example
-Thanks to [jcormier](https://github.com/jcormier) for this extended usage [example](https://github.com/threatpatrols/docker-sshamble/issues/1) 
-suggestion using a `sshamble.sh` wrapper script. 
+### Extended Wrapper Script (`example/sshamble.sh`)
 
-**sshamble.sh**
-```shell
-#!/bin/sh
+To write scan results and analysis directories directly into your current working directory with your host UID/GID (credit to [`@jcormier`](https://github.com/jcormier)):
 
-DOCKER_IMAGE=threatpatrols/sshamble:latest
-DOCKER_RUN_OWNERSHIP="-u $(id -u):$(id -g)"
-DOCKER_RUN_WORKDIR="-v $PWD:$PWD -w $PWD"
-test -t 1 && DOCKER_RUN_USE_TTY="-it"  # Check for interactive tty
-
-docker pull "$DOCKER_IMAGE"  # Always run latest version
-docker \
-  run --rm \
-  ${DOCKER_RUN_USE_TTY} \
-  ${DOCKER_RUN_WORKDIR} \
-  ${DOCKER_RUN_OWNERSHIP} \
-  ${DOCKER_IMAGE} \
-  ${@}
+```bash
+./example/sshamble.sh scan -o scan-results.json 10.0.0.0/24
+./example/sshamble.sh analyze -o results-directory scan-results.json
 ```
 
-```commandline
-./sshamble.sh scan -o scan-results.json 10.0.0.0/24
-./sshamble.sh analyze -o results-directory scan-results.json
+## Configuration
+
+All CLI arguments after the image name are forwarded directly to `/usr/local/bin/sshamble`. Run `--help` for available subcommands and flags:
+
+```bash
+docker run --rm ghcr.io/psaintelligence/sshamble:latest -h
 ```
 
-## Notes
-The docker build image includes a `badkeys-update` step that pulls the latest [badkeys](https://badkeys.info/) 
-data into the image - this data is fairly slow moving and should not become too stale quickly. 
+## Security & Verification
+
+All `v*` release images are scanned with Trivy, signed with keyless Sigstore Cosign (GitHub Actions OIDC), and published with GitHub Artifact Attestations (SLSA provenance and CycloneDX SBOM) on GHCR.
+
+```bash
+# Verify GitHub SLSA build provenance (GHCR)
+gh attestation verify oci://ghcr.io/psaintelligence/sshamble:latest \
+  --owner psaintelligence
+
+# Verify GitHub CycloneDX SBOM attestation (GHCR)
+gh attestation verify oci://ghcr.io/psaintelligence/sshamble:latest \
+  --owner psaintelligence \
+  --predicate-type https://cyclonedx.org/bom
+
+# Verify Sigstore Cosign keyless signature (GHCR or Docker Hub)
+cosign verify ghcr.io/psaintelligence/sshamble:latest \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity-regexp '^https://github\.com/psaintelligence/github-workflows-public/\.github/workflows/container-publish\.yml@'
+```
+
+## Building from Source & Local Testing
+
+| Build `ARG` | Default | Description |
+| --- | --- | --- |
+| `COMMIT_TAG` | `main+ac2db94` | Upstream `runZeroInc/sshamble` ref (`<branch-or-tag>` or `<branch>+<commit>`) |
+| `SOURCE_REPO` | `https://github.com/runZeroInc/sshamble.git` | Upstream Git repository URL |
+| `COMMIT_REF` | `unknown` | OCI `org.opencontainers.image.version` label |
+| `COMMIT_HASH` | `unknown` | OCI `org.opencontainers.image.revision` label |
+| `BUILD_DATE` | `unknown` | OCI `org.opencontainers.image.created` label |
+
+```bash
+docker build -t ghcr.io/psaintelligence/sshamble:local .
+
+# Run container smoke tests
+./tests/run.sh
+```
+
+## Credits & License
+
+- **Upstream project** — [`runZeroInc/sshamble`](https://github.com/runZeroInc/sshamble) by [HD Moore](https://github.com/hdm)
+- **Badkeys** — [badkeys.info](https://badkeys.info/)
+- **License** — Apache License 2.0 — see [LICENSE](LICENSE).

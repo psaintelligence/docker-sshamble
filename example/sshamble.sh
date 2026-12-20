@@ -1,15 +1,19 @@
-#!/bin/sh
+#!/usr/bin/env sh
 
-DOCKER_IMAGE=threatpatrols/sshamble:latest
-DOCKER_RUN_OWNERSHIP="-u $(id -u):$(id -g)"
-DOCKER_RUN_WORKDIR="-v $PWD:$PWD -w $PWD"
-test -t 1 && DOCKER_RUN_USE_TTY="-it"  # Check for interactive tty
+set -eu
 
-docker pull "$DOCKER_IMAGE"  # Always run latest version
-docker \
-  run --rm \
-  ${DOCKER_RUN_USE_TTY} \
-  ${DOCKER_RUN_WORKDIR} \
-  ${DOCKER_RUN_OWNERSHIP} \
-  ${DOCKER_IMAGE} \
-  ${@}
+DOCKER_IMAGE="${DOCKER_IMAGE:-ghcr.io/psaintelligence/sshamble:latest}"
+
+docker pull "${DOCKER_IMAGE}"
+
+if [ -t 1 ]; then
+  exec docker run --rm -it \
+    -v "${PWD}:${PWD}" -w "${PWD}" \
+    -u "$(id -u):$(id -g)" \
+    "${DOCKER_IMAGE}" "$@"
+else
+  exec docker run --rm \
+    -v "${PWD}:${PWD}" -w "${PWD}" \
+    -u "$(id -u):$(id -g)" \
+    "${DOCKER_IMAGE}" "$@"
+fi
