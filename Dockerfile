@@ -72,7 +72,7 @@ ARG BUILD_DATE="unknown"
 
 LABEL org.opencontainers.image.title="Docker SSHamble" \
       org.opencontainers.image.description="Non-root Debian container packaging runZeroInc/sshamble SSH security scanner with pre-fetched badkeys cache" \
-      org.opencontainers.image.authors="Nicholas de Jong <ndejong@psaintelligence.ai>" \
+      org.opencontainers.image.authors="Nicholas de Jong <ndejong@psaintelligence.com>" \
       org.opencontainers.image.vendor="PSA Intelligence" \
       org.opencontainers.image.source="https://github.com/psaintelligence/docker-sshamble" \
       org.opencontainers.image.url="https://github.com/psaintelligence/docker-sshamble" \
